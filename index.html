@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="A romantic, cinematic 6-chapter New Year surprise crafted with love — giant rose bouquet, overflowing pool of chocolates, memories, Japanese fireworks, heartfelt words, and a realistic anime dance on Janam Janam." />
+  <meta name="theme-color" content="#080305" />
+  <title>For My Sweetheart — A New Year Surprise ❤️</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23b81d3e' d='M32 56S8 40.5 8 22.5C8 14.2 14.4 8 22 8c4.7 0 8.2 2.6 10 5.8C33.8 10.6 37.3 8 42 8c7.6 0 14 6.2 14 14.5C56 40.5 32 56 32 56z'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="assets/big_black_rose_bouquet.jpg" />
+  <link rel="preload" as="image" href="assets/anime_ballroom_bg.jpg" />
+  <link rel="preload" as="image" href="assets/anime_couple.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="no-scroll">
+  <!-- Ambient Floating Rose Petals, Sparkles & Hearts -->
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Film Vignette & Grain Overlay -->
+  <div class="cinema-grain" aria-hidden="true"></div>
+
+  <!-- Welcome Entry Curtain -->
+  <div id="welcomeCurtain" class="welcome-curtain" role="dialog" aria-modal="true" aria-label="Begin Your Surprise">
+    <div class="welcome-glow"></div>
+    <div class="welcome-card">
+      <p class="welcome-eyebrow">New Year&rsquo;s Eve &middot; Midnight</p>
+      <h1 class="welcome-title">For My Sweetheart</h1>
+      <p class="welcome-subtitle">
+        I planned a little evening just for the two of us.<br />
+        Six chapters. Six surprises. All my heart.
+      </p>
+      <button id="beginBtn" class="btn-gold-glow btn-large" type="button">
+        <span>Begin Your Surprise</span>
+        <span class="btn-heart" aria-hidden="true">&#10084;&#65039;</span>
+      </button>
+      <p class="welcome-hint">Best experienced with sound on</p>
+    </div>
+  </div>
+
+  <!-- Cinematic Loading Transition Between Slides -->
+  <div id="slideLoader" class="slide-loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-heart">
+        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+          <path d="M32 56C32 56 8 40.5 8 22.5C8 14.2 14.4 8 22 8C26.7 8 30.2 10.6 32 13.8C33.8 10.6 37.3 8 42 8C49.6 8 56 14.2 56 22.5C56 40.5 32 56 32 56Z" />
+        </svg>
+      </div>
+      <p id="loaderText" class="loader-text">Preparing your next surprise&hellip;</p>
+      <div class="loader-line"><span class="loader-line-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- Persistent Top Romantic Navigation & 6-Step Progress Bar -->
+  <header id="topBar" class="top-bar" role="banner">
+    <div class="top-bar-brand">
+      <span class="brand-heart" aria-hidden="true">&#10084;</span>
+      <span class="brand-text">A Night For Us</span>
+    </div>
+
+    <nav class="progress-nav" aria-label="Surprise progress">
+      <div class="progress-steps" role="tablist">
+        <button class="step-dot is-active" data-goto="0" role="tab" aria-selected="true" aria-label="Slide 1: Big Rose Bouquet and Love Letter" title="Rose Bouquet &amp; Letter"></button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button class="step-dot" data-goto="1" role="tab" aria-selected="false" aria-label="Slide 2: Big Pool of Chocolates" title="Pool of Chocolates"></button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button class="step-dot" data-goto="2" role="tab" aria-selected="false" aria-label="Slide 3: Our Beautiful Memories" title="Our Memories"></button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button class="step-dot" data-goto="3" role="tab" aria-selected="false" aria-label="Slide 4: Japanese New Year Fireworks" title="Japanese Fireworks"></button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button class="step-dot" data-goto="4" role="tab" aria-selected="false" aria-label="Slide 5: A Special Message" title="Heartfelt Message"></button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button class="step-dot" data-goto="5" role="tab" aria-selected="false" aria-label="Slide 6: Janam Janam Anime Dance" title="Janam Janam Dance"></button>
+      </div>
+      <span id="surprisesLeft" class="surprises-left">5 surprises left</span>
+    </nav>
+
+    <div class="audio-controls" role="group" aria-label="Background music controls">
+      <label class="top-mp3-btn" for="customSongInput" title="Load your Janam Janam MP3 for the entire website">
+        <span>&#9835; MP3</span>
+      </label>
+      <button id="musicPlayBtn" class="icon-btn" type="button" aria-label="Play romantic music" title="Play / Pause Janam Janam">
+        <svg id="iconPlay" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <svg id="iconPause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" hidden>
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+        </svg>
+      </button>
+      <button id="musicMuteBtn" class="icon-btn mute-btn" type="button" aria-label="Mute music" title="Mute / Unmute">
+        <span class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <svg id="iconMuted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 6-Slide Experience Container -->
+  <main id="experience" class="experience">
+
+    <!-- ===============================================================
+         SLIDE 1: Big Rose Bouquet Wrapped in Black Paper & Love Letter
+    ================================================================ -->
+    <section id="slide-0" class="slide slide-1 is-active" aria-label="Chapter 1: Big Rose Bouquet Wrapped in Black Paper and Love Letter">
+      <div class="slide-1-backdrop">
+        <img src="assets/big_black_rose_bouquet.jpg" alt="Huge bouquet of 100 velvety red roses wrapped dramatically in matte black paper tied with a luxurious crimson red satin ribbon in warm candlelight" class="hero-scene-img" />
+        <div class="candle-flicker" aria-hidden="true"></div>
+        <div class="slide-1-vignette" aria-hidden="true"></div>
+      </div>
+
+      <div class="slide-inner slide-1-inner">
+        <div class="slide-1-intro">
+          <p class="chapter-kicker">Chapter One &middot; 100 Red Roses in Black Paper</p>
+          <h2 class="script-heading slide-1-title">A Giant Bouquet &amp; My Heart</h2>
+          <p class="slide-1-lead">
+            Wrapped in midnight black, tied with crimson love, and opened with a letter just for you.
+          </p>
+        </div>
+
+        <!-- Interactive Sealed & Unfolding Love Letter -->
+        <div class="letter-stage">
+          <div id="letterClosed" class="envelope-card">
+            <div class="envelope-flap" aria-hidden="true"></div>
+            <div class="envelope-fold-left" aria-hidden="true"></div>
+            <div class="envelope-fold-right" aria-hidden="true"></div>
+            <div class="envelope-body">
+              <div class="wax-seal" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="22" height="22">
+                  <path d="M18 30C18 30 6 22 6 13.5C6 9.5 9.2 6.5 13 6.5C15.5 6.5 17.2 7.8 18 9.6C18.8 7.8 20.5 6.5 23 6.5C26.8 6.5 30 9.5 30 13.5C30 22 18 30 18 30Z" fill="#f5d996" />
+                </svg>
+              </div>
+              <p class="envelope-label">Cream Parchment &middot; Sealed With Love</p>
+              <h3 class="letter-heading">A Little Something From My Heart</h3>
+              <button id="openLetterBtn" class="btn-crimson-glow" type="button">
+                <span>Open Your Love Letter &#10084;&#65039;</span>
+              </button>
+            </div>
+          </div>
+
+          <article id="letterOpened" class="parchment-letter" hidden>
+            <div class="parchment-edge-fold" aria-hidden="true"></div>
+            <div class="parchment-header">
+              <span class="parchment-ornament" aria-hidden="true">&#10047; &mdash; &#10084; &mdash; &#10047;</span>
+              <h3 class="parchment-title">A Little Something From My Heart</h3>
+              <button id="closeLetterBtn" class="parchment-close-btn" type="button" title="Fold letter" aria-label="Fold letter">&times;</button>
+            </div>
+
+            <div id="letterReadMode" class="letter-read-mode">
+              <div id="letterDisplay" class="handwritten-body is-blank" aria-live="polite"></div>
+              <div id="letterBlankHint" class="letter-blank-hint">
+                This page is waiting for your words. Tap <strong>EDIT LETTER</strong> below to write something straight from your heart and save it.
+              </div>
+              <div class="parchment-footer">
+                <span id="letterSignature" class="handwritten-sign">Yours, always &#10084;</span>
+                <div class="parchment-actions">
+                  <button id="editLetterBtn" class="btn-parchment-outline" type="button">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    <span>EDIT LETTER</span>
+                  </button>
+                  <button id="foldLetterBtn" class="btn-parchment-ghost" type="button">Fold Letter</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="letterEditMode" class="letter-edit-mode" hidden>
+              <label for="letterTextarea" class="edit-label">Write your personal message (saved automatically on this device):</label>
+              <textarea id="letterTextarea" class="letter-textarea" rows="6" placeholder="My dearest love,&#10;&#10;Every day with you feels like a gift I never want to stop unwrapping..."></textarea>
+              <div class="edit-signature-row">
+                <label for="signatureInput" class="edit-label-inline">Sign-off:</label>
+                <input id="signatureInput" class="signature-input" type="text" value="Yours, always" maxlength="60" placeholder="Forever yours" />
+              </div>
+              <div class="parchment-actions">
+                <button id="saveLetterBtn" class="btn-crimson-glow btn-compact" type="button">Save Letter &#10084;</button>
+                <button id="cancelEditBtn" class="btn-parchment-ghost" type="button">Cancel</button>
+                <button id="clearLetterBtn" class="btn-parchment-ghost btn-danger-text" type="button">Clear</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="slide-bottom-cta">
+          <button class="btn-gold-glow btn-next-slide" data-next="1" type="button">
+            <span>Ready for a Pool of Chocolates? &#127851;&#10084;&#65039;</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 2 (NEW): A Giant Pool of Chocolates!
+    ================================================================ -->
+    <section id="slide-1" class="slide slide-choco" aria-label="Chapter 2: Overhead View of Our Giant Pool of Chocolates">
+      <div class="choco-backdrop choco-topdown-bg">
+        <canvas id="chocoRainCanvas" class="choco-topdown-canvas" aria-label="Overhead bird's-eye view of an overflowing melted chocolate pool filled with Dairy Milk, KitKat, 5 Star, Amul, Galaxy, Ferrero Rocher, and Toblerone bars"></canvas>
+        <div class="choco-vignette-soft" aria-hidden="true"></div>
+      </div>
+
+      <div class="slide-inner choco-inner">
+        <div class="choco-header">
+          <p class="chapter-kicker">Chapter Two &middot; Overhead View</p>
+          <h2 class="script-heading choco-title">A Whole Pool of Chocolates, Just For You &#127851;</h2>
+          <p class="choco-subtitle">
+            Move your cursor to ripple the chocolate pool &mdash; tap any floating bar or brand below for a sweet love note!
+          </p>
+        </div>
+
+        <!-- Interactive Chocolate Bar Selection Shelf -->
+        <div class="choco-shelf" role="group" aria-label="Pick a chocolate for a sweet love note">
+          <button type="button" class="choco-bar-chip bar-dairymilk" data-brand="dairymilk" data-note="Dairy Milk Silk — Smooth, sweet, and impossible to resist, just like your smile &amp; warm hugs. &#128156;&#127851;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">Dairy Milk</span>
+            <span class="chip-tag">Silk Purple</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-kitkat" data-brand="kitkat" data-note="KitKat — Whenever life gets busy, take a break, hold my hand, and stay right beside me. &#10084;&#65039;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">KitKat</span>
+            <span class="chip-tag">Crispy Red</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-fivestar" data-brand="fivestar" data-note="5 Star — Because you deserve 5-star love, 5-star laughter, and 5-star happiness every single day. &#11088;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">5 Star</span>
+            <span class="chip-tag">Golden Caramel</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-amul" data-brand="amul" data-note="Amul Dark &amp; Milk — Pure, timeless, and straight from the heart — mera forever comfort. &#127851;&#10024;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">Amul</span>
+            <span class="chip-tag">Pure Classic</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-galaxy" data-brand="galaxy" data-note="Galaxy — Why wish on one star when holding you feels like holding my entire Galaxy? &#127756;&#10084;&#65039;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">Galaxy</span>
+            <span class="chip-tag">Silky Smooth</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-ferrero" data-brand="ferrero" data-note="Ferrero Rocher &amp; Lindt — Precious, golden, and wrapped in love — just like every year ahead of us. &#10024;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">Ferrero &amp; More</span>
+            <span class="chip-tag">Golden Truffles</span>
+          </button>
+
+          <button type="button" class="choco-bar-chip bar-toblerone" data-brand="toblerone" data-note="Toblerone, Snickers, Munch &amp; Perk — Even every chocolate in the world isn&rsquo;t half as sweet as you, pgli! &#128536;">
+            <span class="chip-sheen" aria-hidden="true"></span>
+            <span class="chip-brand">Toblerone &amp; All</span>
+            <span class="chip-tag">Overflowing Pool</span>
+          </button>
+        </div>
+
+        <!-- Sweet Note Display Bubble -->
+        <div id="chocoNoteCard" class="choco-note-card" aria-live="polite">
+          <p id="chocoNoteText" class="choco-note-text">
+            Tap any chocolate above to unwrap a little love note&hellip; or make it rain chocolates! &#127851;&#10084;&#65039;
+          </p>
+        </div>
+
+        <div class="slide-nav-row choco-nav">
+          <button class="btn-ghost-nav" data-prev="0" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Back</span>
+          </button>
+
+          <button id="chocoRainBtn" class="btn-crimson-glow btn-compact" type="button">
+            <span>Make It Rain Chocolates &#127851;</span>
+          </button>
+
+          <button class="btn-gold-glow btn-next-slide" data-next="2" type="button">
+            <span>Next: Our Beautiful Memories &#10084;&#65039;</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 3: Our Beautiful Memories (Scrapbook Gallery)
+    ================================================================ -->
+    <section id="slide-2" class="slide slide-2" aria-label="Chapter 3: Our Beautiful Memories">
+      <div class="slide-2-backdrop" aria-hidden="true"></div>
+
+      <div class="slide-inner slide-2-inner">
+        <header class="memories-header">
+          <p class="chapter-kicker">Chapter Three &middot; Scrapbook</p>
+          <h2 class="script-heading slide-2-title">Some Moments, Some Memories, A Lifetime of Us &#10084;&#65039;</h2>
+          <p class="memories-subtitle">
+            Pin our favourite photographs and videos here. Edit captions, swap frames, and keep every little memory alive.
+          </p>
+        </header>
+
+        <div id="dropZone" class="upload-bar" aria-label="Upload photos or videos">
+          <div class="upload-bar-copy">
+            <span class="upload-icon" aria-hidden="true">&#10024;</span>
+            <span>Drop photos or videos anywhere here, or choose from your device</span>
+          </div>
+          <div class="upload-bar-actions">
+            <label class="btn-crimson-glow btn-compact upload-label" for="photoUploadInput">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Add Photos</span>
+            </label>
+            <input id="photoUploadInput" type="file" accept="image/*" multiple hidden />
+
+            <label class="btn-gold-outline btn-compact upload-label" for="videoUploadInput">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              <span>Add Videos</span>
+            </label>
+            <input id="videoUploadInput" type="file" accept="video/*" multiple hidden />
+          </div>
+          <input id="replaceMediaInput" type="file" accept="image/*,video/*" hidden />
+        </div>
+
+        <p id="uploadToast" class="upload-toast" role="status" aria-live="polite" hidden></p>
+
+        <div id="memoriesGrid" class="memories-grid" aria-live="polite"></div>
+
+        <div class="slide-nav-row">
+          <button class="btn-ghost-nav" data-prev="1" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Back</span>
+          </button>
+          <button class="btn-gold-glow btn-next-slide" data-next="3" type="button">
+            <span>Next Surprise: Night Sky &#10024;</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 4: Japanese New Year Fireworks
+    ================================================================ -->
+    <section id="slide-3" class="slide slide-3" aria-label="Chapter 4: Japanese New Year Fireworks">
+      <div class="fireworks-stage">
+        <img src="assets/japan_newyear_skyline.jpg" alt="Traditional Japanese pagoda and lantern-lit wooden bridge reflected in a calm dark lake at night" class="japan-bg-img" />
+        <div id="skyFlash" class="sky-flash" aria-hidden="true"></div>
+        <canvas id="fireworksCanvas" class="fireworks-canvas" aria-label="Animated Japanese New Year fireworks exploding over the lake"></canvas>
+        <div class="fireworks-vignette" aria-hidden="true"></div>
+
+        <div class="slide-3-overlay">
+          <div class="slide-3-top-hint">
+            <p class="chapter-kicker">Chapter Four &middot; Kyoto Midnight</p>
+            <span class="tap-sky-hint">Tap anywhere in the sky to launch a firework &#10024;</span>
+          </div>
+
+          <div class="fireworks-message-box">
+            <blockquote class="fireworks-quote">
+              &ldquo;Even if a thousand fireworks light up the sky, you will always be the brightest part of my life. &#10084;&#65039;&rdquo;
+            </blockquote>
+            <p class="fireworks-sub">Happy New Year from under our midnight sky</p>
+          </div>
+
+          <div class="slide-nav-row slide-nav-floating">
+            <button class="btn-ghost-nav" data-prev="2" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <button id="grandBurstBtn" class="btn-gold-outline btn-compact" type="button">Grand Finale Burst &#127878;</button>
+            <button class="btn-gold-glow btn-next-slide" data-next="4" type="button">
+              <span>One More Surprise&hellip;</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 5: A Special New Year Message
+    ================================================================ -->
+    <section id="slide-4" class="slide slide-4" aria-label="Chapter 5: A Special New Year Message">
+      <div class="slide-4-bg" aria-hidden="true">
+        <div class="heart-glow-orb orb-1"></div>
+        <div class="heart-glow-orb orb-2"></div>
+        <div class="floating-hearts-layer">
+          <span class="deco-heart h1">&#10084;</span>
+          <span class="deco-heart h2">&#10084;</span>
+          <span class="deco-heart h3">&#10084;</span>
+          <span class="deco-heart h4">&#10084;</span>
+          <span class="deco-heart h5">&#10084;</span>
+          <span class="deco-heart h6">&#10084;</span>
+        </div>
+      </div>
+
+      <div class="slide-inner slide-4-inner">
+        <p class="chapter-kicker">Chapter Five &middot; From My Soul</p>
+        <h2 class="script-heading slide-4-title">A Special New Year Message &#10084;&#65039;</h2>
+
+        <div class="message-velvet-frame">
+          <div class="frame-corner tl" aria-hidden="true"></div>
+          <div class="frame-corner tr" aria-hidden="true"></div>
+          <div class="frame-corner bl" aria-hidden="true"></div>
+          <div class="frame-corner br" aria-hidden="true"></div>
+
+          <div id="typingMessage" class="typing-message" aria-live="polite"></div>
+
+          <div class="typing-controls">
+            <button id="replayTypingBtn" class="btn-link-subtle" type="button">Replay Message &#8634;</button>
+            <button id="revealTypingBtn" class="btn-link-subtle" type="button">Show Full Message</button>
+          </div>
+        </div>
+
+        <div class="slide-4-cta">
+          <button class="btn-dance-glow btn-next-slide" data-next="5" type="button">
+            <span>LET&rsquo;S DANCE TOGETHER? &#128131;&#10084;&#65039;</span>
+          </button>
+          <button class="btn-ghost-nav btn-back-centered" data-prev="3" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Back to Fireworks</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         SLIDE 6: Realistic Anime Dance Together on "Janam Janam"
+    ================================================================ -->
+    <section id="slide-5" class="slide slide-5" aria-label="Chapter 6: Realistic Anime Dance on Janam Janam">
+      <div class="ballroom-stage">
+        <img src="assets/anime_ballroom_bg.jpg" alt="Realistic Makoto Shinkai style grand starry anime ballroom with crystal chandeliers, sparkling disco ball, velvet burgundy drapes, and rose petals around a mirror marble floor" class="ballroom-bg-img" />
+
+        <!-- Sweeping Anime God-Ray Spotlights -->
+        <div class="ballroom-lights" aria-hidden="true">
+          <div class="light-beam beam-1"></div>
+          <div class="light-beam beam-2"></div>
+          <div class="light-beam beam-3"></div>
+          <div class="light-beam beam-4"></div>
+        </div>
+
+        <!-- Sparkling Disco Ball & Realistic Anime Couple Choreography Canvas -->
+        <canvas id="danceCanvas" class="dance-canvas" aria-label="Realistic anime couple dancing gently under the starry disco ballroom lights to Janam Janam"></canvas>
+
+        <!-- Post-Dance Soft Fade & Eternal Promise Overlay -->
+        <div id="finaleOverlay" class="finale-overlay" aria-live="polite">
+          <div class="finale-text-wrap">
+            <p class="finale-song-tag">&#9835; Janam Janam &middot; Forever Us</p>
+            <p id="finaleLine1" class="finale-line-1">My favourite place will always be beside you. &#10084;&#65039;</p>
+            <p id="finaleLine2" class="finale-line-2">
+              Here&rsquo;s to another year of us, my sweetheart. I want every New Year, every celebration, and every beautiful moment of life with you. &#10084;&#65039;
+            </p>
+            <div class="finale-actions">
+              <button id="replayDanceBtn" class="btn-gold-glow" type="button">Replay Our Dance &#10024;</button>
+              <button id="restartAllBtn" class="btn-ghost-nav" type="button">Relive From Chapter One &#8634;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ballroom HUD Controls + Custom Janam Janam MP3 Loader -->
+        <div class="ballroom-hud">
+          <div class="dance-status-stack">
+            <div class="dance-phase-badge">
+              <span class="phase-dot" aria-hidden="true"></span>
+              <span id="dancePhaseText">Chapter Six &middot; Realistic Anime Dance</span>
+            </div>
+            <div id="songPlayingLabel" class="song-playing-label">
+              &#9835; Janam Janam &mdash; Romantic Instrumental (Add MP3 for original vocals)
+            </div>
+          </div>
+
+          <div class="ballroom-control-bar">
+            <button id="ballroomBackBtn" class="btn-ghost-nav btn-hud" data-prev="4" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <label class="btn-hud-pill upload-song-label" for="customSongInput" title="Attach your own Janam Janam MP3 file (saved locally on this device)">
+              <span>&#9835; Load MP3</span>
+            </label>
+            <input id="customSongInput" type="file" accept="audio/*" hidden />
+            <button id="dancePlayPauseBtn" class="btn-hud-pill" type="button">
+              <span id="danceToggleLabel">Pause Dance</span>
+            </button>
+            <button id="hudMusicBtn" class="btn-hud-pill" type="button">
+              <span id="hudMusicLabel">Pause Music</span>
+            </button>
+            <button id="hudMuteBtn" class="btn-hud-pill" type="button">
+              <span id="hudMuteLabel">Mute</span>
+            </button>
+            <button id="hudReplayBtn" class="btn-hud-pill" type="button">Replay</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Photo Lightbox Viewer -->
+  <div id="lightboxModal" class="lightbox-modal" hidden role="dialog" aria-modal="true" aria-label="Memory viewer">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close photo viewer">&times;</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+      <span id="lightboxDate" class="lightbox-date"></span>
+    </div>
+  </div>
+
+  <!-- Save / Upload Toast -->
+  <div id="globalToast" class="global-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
