@@ -9,7 +9,6 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23b81d3e' d='M32 56S8 40.5 8 22.5C8 14.2 14.4 8 22 8c4.7 0 8.2 2.6 10 5.8C33.8 10.6 37.3 8 42 8c7.6 0 14 6.2 14 14.5C56 40.5 32 56 32 56z'/%3E%3C/svg%3E" />
   <link rel="preload" as="image" href="assets/big_black_rose_bouquet.jpg" />
   <link rel="preload" as="image" href="assets/anime_ballroom_bg.jpg" />
-  <link rel="preload" as="image" href="assets/anime_couple.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -72,7 +71,7 @@
         <span class="step-connector" aria-hidden="true"></span>
         <button class="step-dot" data-goto="4" role="tab" aria-selected="false" aria-label="Slide 5: A Special Message" title="Heartfelt Message"></button>
         <span class="step-connector" aria-hidden="true"></span>
-        <button class="step-dot" data-goto="5" role="tab" aria-selected="false" aria-label="Slide 6: Janam Janam Anime Dance" title="Janam Janam Dance"></button>
+        <button class="step-dot" data-goto="5" role="tab" aria-selected="false" aria-label="Slide 6: Our Dance Video" title="Our Dance Video"></button>
       </div>
       <span id="surprisesLeft" class="surprises-left">5 surprises left</span>
     </nav>
@@ -455,24 +454,56 @@
     </section>
 
     <!-- ===============================================================
-         SLIDE 6: Realistic Anime Dance Together on "Janam Janam"
+         SLIDE 6: Our Dance Video (Muted Video + Website Song Unchanged)
     ================================================================ -->
-    <section id="slide-5" class="slide slide-5" aria-label="Chapter 6: Realistic Anime Dance on Janam Janam">
-      <div class="ballroom-stage">
-        <img src="assets/anime_ballroom_bg.jpg" alt="Realistic Makoto Shinkai style grand starry anime ballroom with crystal chandeliers, sparkling disco ball, velvet burgundy drapes, and rose petals around a mirror marble floor" class="ballroom-bg-img" />
+    <section id="slide-5" class="slide slide-5" aria-label="Chapter 6: Our Dance Video">
+      <div id="danceDropStage" class="ballroom-stage dance-video-stage-wrap">
+        <img src="assets/anime_ballroom_bg.jpg" alt="Romantic starry grand ballroom backdrop" class="ballroom-bg-img dance-video-bg-img" />
 
-        <!-- Sweeping Anime God-Ray Spotlights -->
+        <!-- Soft Romantic Ballroom Lighting -->
         <div class="ballroom-lights" aria-hidden="true">
           <div class="light-beam beam-1"></div>
           <div class="light-beam beam-2"></div>
           <div class="light-beam beam-3"></div>
-          <div class="light-beam beam-4"></div>
         </div>
 
-        <!-- Sparkling Disco Ball & Realistic Anime Couple Choreography Canvas -->
-        <canvas id="danceCanvas" class="dance-canvas" aria-label="Realistic anime couple dancing gently under the starry disco ballroom lights to Janam Janam"></canvas>
+        <!-- Main Muted Video Stage -->
+        <div class="dance-video-center">
+          <!-- Upload Card (shown until a dance video is chosen) -->
+          <div id="danceUploadCard" class="dance-upload-card">
+            <p class="chapter-kicker">Chapter Six &middot; Our Final Surprise</p>
+            <h2 class="script-heading dance-upload-title">Our Dance Together &#128131;&#10084;&#65039;</h2>
+            <p class="dance-upload-sub">
+              Upload your dance video here (or drag &amp; drop it anywhere on this screen).<br />
+              It plays <strong>completely muted</strong> so your uploaded website song keeps playing smoothly without any change.
+            </p>
+            <label class="btn-dance-glow dance-upload-btn" for="danceVideoInput">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              <span>Upload Dance Video</span>
+            </label>
+            <p class="dance-upload-hint">MP4, MOV, WebM &middot; Video audio automatically muted &middot; Saved on this device</p>
+          </div>
 
-        <!-- Post-Dance Soft Fade & Eternal Promise Overlay -->
+          <!-- Uploaded Muted Dance Video Player -->
+          <div id="danceVideoFrame" class="dance-video-frame" hidden>
+            <video id="danceVideoEl" class="dance-video-el" muted playsinline loop preload="auto"></video>
+            <span class="video-muted-pill" aria-label="Video audio muted">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+              <span>Video Muted &middot; Website Song Playing</span>
+            </span>
+          </div>
+
+          <input id="danceVideoInput" type="file" accept="video/*" hidden />
+        </div>
+
+        <!-- Optional Eternal Promise Love Note Overlay (opened via button so it never blocks the video) -->
         <div id="finaleOverlay" class="finale-overlay" aria-live="polite">
           <div class="finale-text-wrap">
             <p class="finale-song-tag">&#9835; Janam Janam &middot; Forever Us</p>
@@ -481,21 +512,21 @@
               Here&rsquo;s to another year of us, my sweetheart. I want every New Year, every celebration, and every beautiful moment of life with you. &#10084;&#65039;
             </p>
             <div class="finale-actions">
-              <button id="replayDanceBtn" class="btn-gold-glow" type="button">Replay Our Dance &#10024;</button>
+              <button id="replayDanceBtn" class="btn-gold-glow" type="button">Back to Dance Video &#10024;</button>
               <button id="restartAllBtn" class="btn-ghost-nav" type="button">Relive From Chapter One &#8634;</button>
             </div>
           </div>
         </div>
 
-        <!-- Ballroom HUD Controls + Custom Janam Janam MP3 Loader -->
+        <!-- Ballroom HUD Controls + Dance Video Controls -->
         <div class="ballroom-hud">
           <div class="dance-status-stack">
             <div class="dance-phase-badge">
               <span class="phase-dot" aria-hidden="true"></span>
-              <span id="dancePhaseText">Chapter Six &middot; Realistic Anime Dance</span>
+              <span id="dancePhaseText">Chapter Six &middot; Upload Your Dance Video</span>
             </div>
             <div id="songPlayingLabel" class="song-playing-label">
-              &#9835; Janam Janam &mdash; Romantic Instrumental (Add MP3 for original vocals)
+              &#9835; Janam Janam &mdash; Romantic Instrumental (Load MP3 for original vocals)
             </div>
           </div>
 
@@ -507,20 +538,25 @@
               </svg>
               <span>Back</span>
             </button>
-            <label class="btn-hud-pill upload-song-label" for="customSongInput" title="Attach your own Janam Janam MP3 file (saved locally on this device)">
+            <label class="btn-hud-pill upload-song-label" for="customSongInput" title="Attach your own song MP3 file (plays across the entire website)">
               <span>&#9835; Load MP3</span>
             </label>
             <input id="customSongInput" type="file" accept="audio/*" hidden />
-            <button id="dancePlayPauseBtn" class="btn-hud-pill" type="button">
-              <span id="danceToggleLabel">Pause Dance</span>
+            <label class="btn-hud-pill upload-song-label" for="danceVideoInput" title="Upload or replace dance video (always muted)">
+              <span id="uploadVideoHudLabel">Upload Video</span>
+            </label>
+            <button id="removeDanceVideoBtn" class="btn-hud-pill" type="button" hidden>Remove</button>
+            <button id="dancePlayPauseBtn" class="btn-hud-pill" type="button" hidden>
+              <span id="danceToggleLabel">Pause Video</span>
             </button>
+            <button id="hudReplayBtn" class="btn-hud-pill" type="button" hidden>Replay</button>
+            <button id="toggleFinaleNoteBtn" class="btn-hud-pill" type="button">Love Note &#10084;</button>
             <button id="hudMusicBtn" class="btn-hud-pill" type="button">
               <span id="hudMusicLabel">Pause Music</span>
             </button>
             <button id="hudMuteBtn" class="btn-hud-pill" type="button">
               <span id="hudMuteLabel">Mute</span>
             </button>
-            <button id="hudReplayBtn" class="btn-hud-pill" type="button">Replay</button>
           </div>
         </div>
       </div>

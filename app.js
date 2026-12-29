@@ -2059,492 +2059,244 @@
   })();
 
   /* --------------------------------------------------------------------------
-     8. SLIDE 5 — Romantic Disco Ballroom & Choreographed Couple Dance + Kiss
+     8. SLIDE 6 — Muted Dance Video Player (Website Song Unchanged)
   -------------------------------------------------------------------------- */
   const ballroom = (() => {
-    const canvas = $('#danceCanvas');
-    const ctx = canvas.getContext('2d');
-    const stageEl = $('.ballroom-stage');
+    const stageEl = $('#danceDropStage');
+    const uploadCard = $('#danceUploadCard');
+    const videoFrame = $('#danceVideoFrame');
+    const videoEl = $('#danceVideoEl');
+    const videoInput = $('#danceVideoInput');
+    const uploadHudLabel = $('#uploadVideoHudLabel');
+    const removeBtn = $('#removeDanceVideoBtn');
+    const playPauseBtn = $('#dancePlayPauseBtn');
+    const playPauseLabel = $('#danceToggleLabel');
+    const replayBtn = $('#hudReplayBtn');
+    const toggleNoteBtn = $('#toggleFinaleNoteBtn');
     const finaleOverlay = $('#finaleOverlay');
     const phaseText = $('#dancePhaseText');
-    const playPauseLabel = $('#danceToggleLabel');
 
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
-    let running = false;
-    let paused = false;
-    let rafId = null;
-    let lastTs = 0;
-    let elapsed = 0;
-    let finaleShown = false;
+    const DB_NAME = 'DanceVideoDB';
+    const STORE_NAME = 'video';
+    let currentObjUrl = null;
+    let hasVideo = false;
+    let noteOpen = false;
 
-    const ACT_TIMINGS = {
-      embraceEnd: 5.2,
-      waltzEnd: 12.2,
-      spinEnd: 18.8,
-      closerEnd: 23.0,
-      kissEnd: 28.0,
-    };
-
-    const discoSpeckles = Array.from({ length: 68 }, () => ({
-      rx: Math.random(),
-      ry: 0.14 + Math.random() * 0.78,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.7 + Math.random() * 1.4,
-      r: 1.8 + Math.random() * 4.5,
-      color: ['#fff6d6', '#ff8fb1', '#e4b3ff', '#ffd166'][Math.floor(Math.random() * 4)],
-    }));
-
-    const floorPetals = Array.from({ length: 24 }, (_, i) => ({
-      angle: (i / 24) * Math.PI * 2,
-      radius: 0.7 + Math.random() * 0.75,
-      size: 4 + Math.random() * 4.5,
-      speed: 0.25 + Math.random() * 0.35,
-    }));
-
-    const kissParticles = [];
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function enforceMuted() {
+      if (!videoEl) return;
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+      videoEl.volume = 0;
     }
 
-    function spawnKissHeart(cx, cy) {
-      kissParticles.push({
-        x: cx + (Math.random() - 0.5) * 90,
-        y: cy - 30 + (Math.random() - 0.5) * 50,
-        vy: -(28 + Math.random() * 46),
-        vx: (Math.random() - 0.5) * 24,
-        size: 5 + Math.random() * 9,
-        life: 1,
-        decay: 0.22 + Math.random() * 0.22,
-        isHeart: Math.random() > 0.35,
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
       });
     }
 
-    function drawDiscoBall(t) {
-      const bx = w * 0.5;
-      const by = h * 0.16;
-      const radius = clamp(Math.min(w, h) * 0.055, 22, 42);
+    async function saveVideo(file) {
+      const db = await openDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ name: file.name, blob: file }, 'dance');
+      } catch (_) {}
+    }
 
-      // Subtle hanging rod sheen
-      ctx.save();
-      ctx.strokeStyle = 'rgba(248, 226, 176, 0.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(bx, 0);
-      ctx.lineTo(bx, by - radius);
-      ctx.stroke();
+    async function deleteSavedVideo() {
+      const db = await openDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete('dance');
+      } catch (_) {}
+    }
 
-      // Radiant halo around the disco ball
-      const halo = ctx.createRadialGradient(bx, by, radius * 0.4, bx, by, radius * 3.8);
-      halo.addColorStop(0, 'rgba(255, 232, 185, 0.45)');
-      halo.addColorStop(0.35, 'rgba(245, 118, 165, 0.2)');
-      halo.addColorStop(0.7, 'rgba(176, 98, 240, 0.08)');
-      halo.addColorStop(1, 'transparent');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(bx, by, radius * 3.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Shimmering facet shimmer overlay directly on the ball
-      ctx.beginPath();
-      ctx.arc(bx, by, radius, 0, Math.PI * 2);
-      ctx.clip();
-      const grad = ctx.createRadialGradient(bx - radius * 0.3, by - radius * 0.3, 2, bx, by, radius);
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      grad.addColorStop(0.45, 'rgba(235, 210, 225, 0.35)');
-      grad.addColorStop(1, 'rgba(65, 22, 45, 0.55)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(bx - radius, by - radius, radius * 2, radius * 2);
-
-      for (let row = -3; row <= 3; row++) {
-        for (let col = -4; col <= 4; col++) {
-          const offset = ((col + t * 1.4) % 8) - 4;
-          const fx = bx + offset * (radius * 0.28);
-          const fy = by + row * (radius * 0.28);
-          const twinkle = Math.max(0, Math.sin(t * 4.5 + row * 1.7 + col * 2.3));
-          if (twinkle > 0.35) {
-            ctx.fillStyle = `rgba(255, 248, 220, ${twinkle * 0.75})`;
-            ctx.fillRect(fx - 2.5, fy - 2.5, 5, 5);
+    async function restoreSavedVideo() {
+      const db = await openDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('dance');
+        req.onsuccess = () => {
+          const rec = req.result;
+          if (rec && rec.blob) {
+            attachVideoBlob(rec.blob, rec.name || 'dance-video', STATE.currentSlide === 5);
           }
-        }
-      }
-      ctx.restore();
-
-      // Moving ballroom mirror speckles
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      for (const sp of discoSpeckles) {
-        const sx = ((sp.rx + t * 0.018 * sp.speed) % 1) * w;
-        const sy = sp.ry * h + Math.sin(t * sp.speed + sp.phase) * 8;
-        const alpha = 0.08 + 0.32 * Math.max(0, Math.sin(t * 2.4 * sp.speed + sp.phase));
-        ctx.fillStyle = sp.color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawSpotlightPool(cx, floorY, scale, intensity, kissWarmth) {
-      ctx.save();
-      const rx = 140 * scale;
-      const ry = 32 * scale;
-      const g = ctx.createRadialGradient(cx, floorY, 6, cx, floorY, rx);
-      g.addColorStop(0, `rgba(255, ${lerp(185, 118, kissWarmth)}, ${lerp(205, 145, kissWarmth)}, ${0.42 * intensity})`);
-      g.addColorStop(0.55, `rgba(205, 48, 92, ${0.22 * intensity})`);
-      g.addColorStop(1, 'transparent');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(cx, floorY, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Soft vertical light cone on couple
-      const cone = ctx.createLinearGradient(cx, h * 0.16, cx, floorY);
-      cone.addColorStop(0, `rgba(255, 224, 178, ${0.14 * intensity})`);
-      cone.addColorStop(0.65, `rgba(235, 102, 148, ${0.1 * intensity})`);
-      cone.addColorStop(1, `rgba(255, 200, 215, ${0.04 * intensity})`);
-      ctx.fillStyle = cone;
-      ctx.beginPath();
-      ctx.moveTo(cx - 26 * scale, h * 0.16);
-      ctx.lineTo(cx + 26 * scale, h * 0.16);
-      ctx.lineTo(cx + 150 * scale, floorY);
-      ctx.lineTo(cx - 150 * scale, floorY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Load our centerpiece realistic anime couple illustration
-    const animeCoupleImg = new Image();
-    animeCoupleImg.src = 'assets/anime_couple.png';
-
-    const shootingStars = Array.from({ length: 4 }, (_, idx) => ({
-      x: Math.random() * 0.9,
-      y: 0.08 + idx * 0.09,
-      len: 85 + Math.random() * 75,
-      speed: 0.14 + Math.random() * 0.1,
-      delay: Math.random() * 5,
-    }));
-
-    function drawShootingStars(t) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      for (const s of shootingStars) {
-        const phase = ((t + s.delay) % 6.5) / 1.4;
-        if (phase > 1) continue;
-        const sx = (s.x - phase * 0.45) * w;
-        const sy = (s.y + phase * 0.24) * h;
-        const grad = ctx.createLinearGradient(sx, sy, sx + s.len, sy - s.len * 0.52);
-        const alpha = Math.sin(phase * Math.PI) * 0.72;
-        grad.addColorStop(0, `rgba(255, 245, 215, ${alpha})`);
-        grad.addColorStop(0.35, `rgba(255, 168, 202, ${alpha * 0.65})`);
-        grad.addColorStop(1, 'transparent');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + s.len, sy - s.len * 0.52);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawAnimeRibbons(cx, floorY, targetH, t, intensity) {
-      if (intensity <= 0.04) return;
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      for (let r = 0; r < 2; r++) {
-        ctx.beginPath();
-        const color = r === 0
-          ? `rgba(255, 218, 145, ${0.42 * intensity})`
-          : `rgba(255, 108, 152, ${0.38 * intensity})`;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = r === 0 ? 2.6 : 2;
-        const steps = 42;
-        for (let i = 0; i <= steps; i++) {
-          const p = i / steps;
-          const angle = t * 2.1 + p * Math.PI * 2.6 + r * Math.PI;
-          const radius = (targetH * (0.28 + 0.16 * Math.sin(p * Math.PI))) * (0.9 + 0.15 * intensity);
-          const py = floorY - targetH * (0.1 + p * 0.72);
-          const px = cx + Math.cos(angle) * radius;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawAnimeCouple(targetH, swayDeg, scaleX, alpha, glowStrength = 0) {
-      if (!animeCoupleImg.complete || !animeCoupleImg.naturalWidth || alpha <= 0.01) return;
-      const drawW = (animeCoupleImg.naturalWidth / animeCoupleImg.naturalHeight) * targetH;
-      ctx.save();
-      ctx.globalAlpha = clamp(alpha, 0, 1);
-      ctx.rotate((swayDeg * Math.PI) / 180);
-      ctx.scale(scaleX, 1);
-      ctx.shadowColor = `rgba(255, ${Math.round(lerp(130, 206, glowStrength))}, ${Math.round(lerp(158, 165, glowStrength))}, ${0.45 + 0.25 * glowStrength})`;
-      ctx.shadowBlur = 22 + 24 * glowStrength;
-      // Ground shoes firmly at (0, 0)
-      ctx.drawImage(animeCoupleImg, -drawW * 0.5, -targetH, drawW, targetH);
-      ctx.restore();
-    }
-
-    function drawSwirlingPetals(cx, floorY, scale, t, intensity) {
-      ctx.save();
-      for (const p of floorPetals) {
-        const a = p.angle + t * p.speed * (1 + intensity * 2.2);
-        const rx = (128 + intensity * 46) * p.radius * scale;
-        const ry = 26 * p.radius * scale;
-        const px = cx + Math.cos(a) * rx;
-        const lift = intensity > 0.3 ? Math.abs(Math.sin(a * 2 + t * 1.4)) * (26 + intensity * 72) : 0;
-        const py = floorY + Math.sin(a) * ry - lift;
-        ctx.fillStyle = Math.sin(a) > 0 ? 'rgba(224, 58, 92, 0.88)' : 'rgba(155, 20, 52, 0.68)';
-        ctx.beginPath();
-        ctx.ellipse(px, py, p.size * scale * 0.92, p.size * scale * 0.45, a, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function drawKissParticles(dt) {
-      for (let i = kissParticles.length - 1; i >= 0; i--) {
-        const pt = kissParticles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= pt.decay * dt;
-        if (pt.life <= 0) {
-          kissParticles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life);
-        if (pt.isHeart) {
-          ctx.translate(pt.x, pt.y);
-          ctx.scale(pt.size / 14, pt.size / 14);
-          ctx.fillStyle = '#ff6b8f';
-          ctx.beginPath();
-          ctx.moveTo(0, 5);
-          ctx.bezierCurveTo(-7, -2, -13, -7, -6, -12);
-          ctx.bezierCurveTo(-2, -15, 0, -10, 0, -8);
-          ctx.bezierCurveTo(0, -10, 2, -15, 6, -12);
-          ctx.bezierCurveTo(13, -7, 7, -2, 0, 5);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#ffe39e';
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size * 0.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-    }
-
-    function computePose(t) {
-      // Act I: Eyes locked in tender embrace
-      if (t < ACT_TIMINGS.embraceEnd) {
-        const p = easeInOut(t / ACT_TIMINGS.embraceEnd);
-        return {
-          act: 'Janam Janam \u2022 Eyes locked in a gentle embrace\u2026',
-          offsetX: Math.sin(t * 0.8) * 14 * p,
-          swayDeg: Math.sin(t * 1.1) * 2.2,
-          spinScaleX: 1,
-          ribbonIntensity: 0.25 * p,
-          kissBlend: 0,
-          zoom: lerp(0.96, 1.03, p),
-          petalIntensity: 0.28,
-          glowStrength: 0.2,
         };
-      }
-
-      // Act II: Dreamy Anime Slow Waltz across the starry mirror floor
-      if (t < ACT_TIMINGS.waltzEnd) {
-        const local = t - ACT_TIMINGS.embraceEnd;
-        return {
-          act: 'Dancing slowly across the starry floor\u2026',
-          offsetX: Math.sin(local * 0.88) * Math.min(w * 0.12, 108),
-          swayDeg: Math.sin(local * 1.76) * 3.8,
-          spinScaleX: 1,
-          ribbonIntensity: 0.55,
-          kissBlend: 0,
-          zoom: 1.06,
-          petalIntensity: 0.62,
-          glowStrength: 0.38,
-        };
-      }
-
-      // Act III: Swirling Anime Spin with glowing golden-rose light ribbons
-      if (t < ACT_TIMINGS.spinEnd) {
-        const local = t - ACT_TIMINGS.waltzEnd;
-        const dur = ACT_TIMINGS.spinEnd - ACT_TIMINGS.waltzEnd;
-        const p = local / dur;
-        // Silky 3D turn pulse (never flat-snaps)
-        const spinPulse = Math.cos(p * Math.PI * 2);
-        return {
-          act: 'Spinning through starlight & rose petals\u2026',
-          offsetX: Math.sin(p * Math.PI * 2) * 36,
-          swayDeg: Math.sin(local * 2.3) * 3.6,
-          spinScaleX: 0.82 + 0.18 * spinPulse,
-          ribbonIntensity: 1.0,
-          kissBlend: 0.2,
-          zoom: 1.1 + 0.05 * Math.sin(p * Math.PI),
-          petalIntensity: 1.0,
-          glowStrength: 0.72,
-        };
-      }
-
-      // Act IV: Intimate Anime Movie Close-Up Zoom
-      if (t < ACT_TIMINGS.closerEnd) {
-        const p = easeInOut((t - ACT_TIMINGS.spinEnd) / (ACT_TIMINGS.closerEnd - ACT_TIMINGS.spinEnd));
-        return {
-          act: 'Holding you close as the world fades away\u2026',
-          offsetX: 0,
-          swayDeg: Math.sin(t * 0.85) * 1.2 * (1 - p),
-          spinScaleX: 1,
-          ribbonIntensity: lerp(0.85, 0.45, p),
-          kissBlend: lerp(0.25, 0.8, p),
-          zoom: lerp(1.12, 1.3, p),
-          petalIntensity: 0.78,
-          glowStrength: lerp(0.65, 0.92, p),
-        };
-      }
-
-      // Act V: Golden Promise Under the Starry Disco Ball
-      const p = easeOutCubic((t - ACT_TIMINGS.closerEnd) / 2.2);
-      return {
-        act: 'Janam Janam \u2014 every lifetime with you \u2764\ufe0f',
-        offsetX: 0,
-        swayDeg: Math.sin(t * 0.6) * 0.7,
-        spinScaleX: 1,
-        ribbonIntensity: 0.65,
-        kissBlend: lerp(0.8, 1, p),
-        zoom: lerp(1.3, 1.36, p),
-        petalIntensity: 0.92,
-        glowStrength: lerp(0.92, 1.0, p),
-      };
+      } catch (_) {}
     }
 
-    function showFinale() {
-      if (finaleShown) return;
-      finaleShown = true;
-      stageEl.classList.add('is-finale');
-      finaleOverlay.classList.add('is-visible');
-      setTimeout(() => finaleOverlay.classList.add('show-line-1'), 350);
-      setTimeout(() => finaleOverlay.classList.add('show-line-2'), 1900);
+    function syncUI() {
+      if (uploadCard) uploadCard.hidden = hasVideo;
+      if (videoFrame) videoFrame.hidden = !hasVideo;
+      if (removeBtn) removeBtn.hidden = !hasVideo;
+      if (playPauseBtn) playPauseBtn.hidden = !hasVideo;
+      if (replayBtn) replayBtn.hidden = !hasVideo;
+      if (uploadHudLabel) uploadHudLabel.textContent = hasVideo ? 'Replace Video' : 'Upload Video';
+      if (phaseText) {
+        phaseText.textContent = hasVideo
+          ? 'Chapter Six \u00b7 Our Dance Video (Video Muted)'
+          : 'Chapter Six \u00b7 Upload Your Dance Video';
+      }
+      if (playPauseLabel && videoEl) {
+        playPauseLabel.textContent = videoEl.paused ? 'Play Video' : 'Pause Video';
+      }
     }
 
-    function resetFinale() {
-      finaleShown = false;
-      stageEl.classList.remove('is-finale');
-      finaleOverlay.classList.remove('is-visible', 'show-line-1', 'show-line-2');
+    function attachVideoBlob(blob, name, autoPlay = true) {
+      if (!videoEl) return;
+      if (currentObjUrl) {
+        URL.revokeObjectURL(currentObjUrl);
+        currentObjUrl = null;
+      }
+      currentObjUrl = URL.createObjectURL(blob);
+      videoEl.src = currentObjUrl;
+      enforceMuted();
+      hasVideo = true;
+      closeNote();
+      syncUI();
+      if (autoPlay) {
+        videoEl.play().catch(() => {});
+      }
     }
 
-    function frame(ts) {
-      if (!running) return;
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min((ts - lastTs) / 1000, 0.05);
-      lastTs = ts;
-
-      if (!paused) {
-        elapsed += dt;
+    async function handleFile(file) {
+      if (!file || !file.type.startsWith('video/')) {
+        showToast('Please select a valid video file (MP4, MOV, WebM).');
+        return;
       }
-
-      ctx.clearRect(0, 0, w, h);
-      drawShootingStars(elapsed);
-      drawDiscoBall(elapsed);
-
-      const pose = computePose(elapsed);
-      if (phaseText) phaseText.textContent = pose.act;
-
-      const baseScale = clamp(Math.min(w, h) / 540, 0.65, 1.25) * pose.zoom;
-      const targetH = clamp(h * 0.52, 260, 440) * pose.zoom;
-      const floorY = h * 0.82;
-      const cx = w * 0.5 + pose.offsetX;
-
-      drawSpotlightPool(cx, floorY, baseScale, finaleShown ? 0.45 : 1, pose.kissBlend);
-      drawSwirlingPetals(cx, floorY, baseScale, elapsed, pose.petalIntensity);
-
-      // Soft Mirror Reflection on shiny marble ballroom floor
-      ctx.save();
-      ctx.translate(cx, floorY + 2);
-      ctx.scale(1, -0.45);
-      drawAnimeCouple(targetH, pose.swayDeg, pose.spinScaleX, finaleShown ? 0.14 : 0.28, 0);
-      ctx.restore();
-
-      // Main Illuminated Realistic Anime Couple
-      ctx.save();
-      ctx.translate(cx, floorY);
-      drawAnimeCouple(targetH, pose.swayDeg, pose.spinScaleX, finaleShown ? 0.62 : 1, pose.glowStrength);
-      ctx.restore();
-
-      // Makoto Shinkai golden-rose light ribbons spiraling gently around couple
-      drawAnimeRibbons(cx, floorY, targetH, elapsed, finaleShown ? 0.25 : pose.ribbonIntensity);
-
-      // Emit golden heart embers & sparkles during spin & finale
-      if (!paused && ((elapsed > ACT_TIMINGS.waltzEnd && Math.random() < 0.34))) {
-        spawnKissHeart(cx, floorY - targetH * 0.62);
-      }
-
-      drawKissParticles(dt);
-
-      if (elapsed >= ACT_TIMINGS.kissEnd) {
-        showFinale();
-      }
-
-      rafId = requestAnimationFrame(frame);
+      attachVideoBlob(file, file.name, true);
+      await saveVideo(file);
+      showToast('Dance video loaded muted \u2014 your song continues unchanged \u2764\ufe0f');
     }
 
-    function start(reset = false) {
-      if (reset) {
-        elapsed = 0;
-        paused = false;
-        kissParticles.length = 0;
-        resetFinale();
-        if (playPauseLabel) playPauseLabel.textContent = 'Pause Dance';
+    async function removeVideo() {
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute('src');
+        videoEl.load();
       }
-      if (running) return;
-      running = true;
-      lastTs = 0;
-      resize();
-      rafId = requestAnimationFrame(frame);
+      if (currentObjUrl) {
+        URL.revokeObjectURL(currentObjUrl);
+        currentObjUrl = null;
+      }
+      hasVideo = false;
+      await deleteSavedVideo();
+      syncUI();
+      showToast('Dance video removed.');
+    }
+
+    function openNote() {
+      noteOpen = true;
+      stageEl?.classList.add('is-finale');
+      finaleOverlay?.classList.add('is-visible', 'show-line-1', 'show-line-2');
+      if (toggleNoteBtn) toggleNoteBtn.textContent = 'Hide Note';
+    }
+
+    function closeNote() {
+      noteOpen = false;
+      stageEl?.classList.remove('is-finale');
+      finaleOverlay?.classList.remove('is-visible', 'show-line-1', 'show-line-2');
+      if (toggleNoteBtn) toggleNoteBtn.textContent = 'Love Note \u2764';
+    }
+
+    function toggleNote() {
+      if (noteOpen) closeNote();
+      else openNote();
+    }
+
+    function start() {
+      closeNote();
+      syncUI();
+      if (hasVideo && videoEl) {
+        enforceMuted();
+        videoEl.play().catch(() => {});
+      }
     }
 
     function stop() {
-      running = false;
-      cancelAnimationFrame(rafId);
+      // Pause ONLY the video when leaving Slide 6 — NEVER touch the website song!
+      if (videoEl && !videoEl.paused) {
+        videoEl.pause();
+      }
     }
 
     function togglePause() {
-      paused = !paused;
-      if (playPauseLabel) playPauseLabel.textContent = paused ? 'Resume Dance' : 'Pause Dance';
+      if (!hasVideo || !videoEl) return;
+      enforceMuted();
+      if (videoEl.paused) videoEl.play().catch(() => {});
+      else videoEl.pause();
+      syncUI();
     }
 
     function replay() {
-      elapsed = 0;
-      paused = false;
-      kissParticles.length = 0;
-      resetFinale();
-      if (playPauseLabel) playPauseLabel.textContent = 'Pause Dance';
-      if (!running) start(false);
+      if (!hasVideo || !videoEl) return;
+      enforceMuted();
+      closeNote();
+      videoEl.currentTime = 0;
+      videoEl.play().catch(() => {});
+      syncUI();
     }
 
     function init() {
-      resize();
-      window.addEventListener('resize', () => {
-        if (running) resize();
-      });
-      $('#dancePlayPauseBtn').addEventListener('click', togglePause);
-      $('#hudReplayBtn').addEventListener('click', replay);
-      $('#replayDanceBtn').addEventListener('click', replay);
-      $('#restartAllBtn').addEventListener('click', () => goToSlide(0));
+      if (videoEl) {
+        enforceMuted();
+        // Guarantee the video audio stays muted no matter what browser controls or events occur
+        ['loadedmetadata', 'play', 'playing', 'volumechange'].forEach((evt) => {
+          videoEl.addEventListener(evt, () => {
+            enforceMuted();
+            if (evt === 'play' || evt === 'playing') syncUI();
+          });
+        });
+        videoEl.addEventListener('pause', syncUI);
+        videoEl.addEventListener('click', togglePause);
+      }
+
+      if (videoInput) {
+        videoInput.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (f) handleFile(f);
+          e.target.value = '';
+        });
+      }
+
+      if (stageEl) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+          stageEl.addEventListener(evt, (e) => {
+            e.preventDefault();
+            stageEl.classList.add('is-dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          stageEl.addEventListener(evt, (e) => {
+            e.preventDefault();
+            stageEl.classList.remove('is-dragover');
+          });
+        });
+        stageEl.addEventListener('drop', (e) => {
+          const f = e.dataTransfer?.files?.[0];
+          if (f && f.type.startsWith('video/')) handleFile(f);
+        });
+      }
+
+      removeBtn?.addEventListener('click', removeVideo);
+      playPauseBtn?.addEventListener('click', togglePause);
+      replayBtn?.addEventListener('click', replay);
+      toggleNoteBtn?.addEventListener('click', toggleNote);
+      $('#replayDanceBtn')?.addEventListener('click', closeNote);
+      $('#restartAllBtn')?.addEventListener('click', () => goToSlide(0));
+
+      syncUI();
+      restoreSavedVideo();
     }
 
     return { init, start, stop, replay };
