@@ -346,7 +346,9 @@
     function updateSongLabel() {
       const label = $('#songPlayingLabel');
       if (!label) return;
-      if (customAudioEl && customSongName) {
+      if (STATE.currentSlide === 5) {
+        label.textContent = 'Website song paused here so your dance video audio plays clearly';
+      } else if (customAudioEl && customSongName) {
         label.textContent = `\u266b Now Playing: ${customSongName} (Custom Track)`;
       } else {
         label.textContent = '\u266b Janam Janam \u2014 Romantic Instrumental (Load MP3 for original vocals)';
@@ -579,6 +581,25 @@
       syncUI();
     }
 
+    let wasPlayingBeforeVideo = false;
+    let suspendedForVideo = false;
+
+    function suspendForVideo() {
+      if (suspendedForVideo) return;
+      suspendedForVideo = true;
+      wasPlayingBeforeVideo = STATE.audioPlaying;
+      if (STATE.audioPlaying) pause();
+    }
+
+    function resumeAfterVideo() {
+      if (!suspendedForVideo) return;
+      suspendedForVideo = false;
+      if (wasPlayingBeforeVideo) {
+        wasPlayingBeforeVideo = false;
+        start();
+      }
+    }
+
     function init() {
       restoreCustomSong();
       const input = $('#customSongInput');
@@ -591,7 +612,7 @@
       }
     }
 
-    return { init, start, pause, togglePlay, toggleMute, setMode, syncUI };
+    return { init, start, pause, togglePlay, toggleMute, setMode, syncUI, suspendForVideo, resumeAfterVideo };
   })();
 
   /* --------------------------------------------------------------------------
@@ -636,11 +657,14 @@
     }
 
     if (index === 5) {
+      // Pause website song on Slide 6 so the dance video plays cleanly with its own audio!
+      music.suspendForVideo();
       ballroom.start(true);
     } else {
       ballroom.stop();
+      music.resumeAfterVideo();
+      music.setMode('janam');
     }
-    music.setMode('janam');
   }
 
   function goToSlide(targetIndex, { skipLoader = false } = {}) {
@@ -2059,7 +2083,7 @@
   })();
 
   /* --------------------------------------------------------------------------
-     8. SLIDE 6 — Muted Dance Video Player (Website Song Unchanged)
+     8. SLIDE 6 — Dance Video Player (Video Audio On · Site Song Paused)
   -------------------------------------------------------------------------- */
   const ballroom = (() => {
     const stageEl = $('#danceDropStage');
@@ -2082,11 +2106,11 @@
     let hasVideo = false;
     let noteOpen = false;
 
-    function enforceMuted() {
+    function enableVideoAudio() {
       if (!videoEl) return;
-      videoEl.muted = true;
-      videoEl.defaultMuted = true;
-      videoEl.volume = 0;
+      videoEl.muted = false;
+      videoEl.defaultMuted = false;
+      if (videoEl.volume === 0) videoEl.volume = 1;
     }
 
     function openDB() {
@@ -2144,8 +2168,12 @@
       if (uploadHudLabel) uploadHudLabel.textContent = hasVideo ? 'Replace Video' : 'Upload Video';
       if (phaseText) {
         phaseText.textContent = hasVideo
-          ? 'Chapter Six \u00b7 Our Dance Video (Video Muted)'
+          ? 'Chapter Six \u00b7 Our Dance Video (Video Audio On)'
           : 'Chapter Six \u00b7 Upload Your Dance Video';
+      }
+      const songLabel = $('#songPlayingLabel');
+      if (songLabel && STATE.currentSlide === 5) {
+        songLabel.textContent = 'Website song paused here so your dance video audio plays clearly';
       }
       if (playPauseLabel && videoEl) {
         playPauseLabel.textContent = videoEl.paused ? 'Play Video' : 'Pause Video';
@@ -2160,7 +2188,7 @@
       }
       currentObjUrl = URL.createObjectURL(blob);
       videoEl.src = currentObjUrl;
-      enforceMuted();
+      enableVideoAudio();
       hasVideo = true;
       closeNote();
       syncUI();
@@ -2176,7 +2204,7 @@
       }
       attachVideoBlob(file, file.name, true);
       await saveVideo(file);
-      showToast('Dance video loaded muted \u2014 your song continues unchanged \u2764\ufe0f');
+      showToast('Dance video saved with full audio \u2764\ufe0f');
     }
 
     async function removeVideo() {
@@ -2218,13 +2246,12 @@
       closeNote();
       syncUI();
       if (hasVideo && videoEl) {
-        enforceMuted();
+        enableVideoAudio();
         videoEl.play().catch(() => {});
       }
     }
 
     function stop() {
-      // Pause ONLY the video when leaving Slide 6 — NEVER touch the website song!
       if (videoEl && !videoEl.paused) {
         videoEl.pause();
       }
@@ -2232,7 +2259,6 @@
 
     function togglePause() {
       if (!hasVideo || !videoEl) return;
-      enforceMuted();
       if (videoEl.paused) videoEl.play().catch(() => {});
       else videoEl.pause();
       syncUI();
@@ -2240,7 +2266,7 @@
 
     function replay() {
       if (!hasVideo || !videoEl) return;
-      enforceMuted();
+      enableVideoAudio();
       closeNote();
       videoEl.currentTime = 0;
       videoEl.play().catch(() => {});
@@ -2249,16 +2275,10 @@
 
     function init() {
       if (videoEl) {
-        enforceMuted();
-        // Guarantee the video audio stays muted no matter what browser controls or events occur
-        ['loadedmetadata', 'play', 'playing', 'volumechange'].forEach((evt) => {
-          videoEl.addEventListener(evt, () => {
-            enforceMuted();
-            if (evt === 'play' || evt === 'playing') syncUI();
-          });
-        });
+        enableVideoAudio();
+        videoEl.addEventListener('play', syncUI);
+        videoEl.addEventListener('playing', syncUI);
         videoEl.addEventListener('pause', syncUI);
-        videoEl.addEventListener('click', togglePause);
       }
 
       if (videoInput) {

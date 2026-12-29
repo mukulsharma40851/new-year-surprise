@@ -454,7 +454,7 @@
     </section>
 
     <!-- ===============================================================
-         SLIDE 6: Our Dance Video (Muted Video + Website Song Unchanged)
+         SLIDE 6: Our Dance Video (Video Audio On · Site Song Paused)
     ================================================================ -->
     <section id="slide-5" class="slide slide-5" aria-label="Chapter 6: Our Dance Video">
       <div id="danceDropStage" class="ballroom-stage dance-video-stage-wrap">
@@ -467,7 +467,7 @@
           <div class="light-beam beam-3"></div>
         </div>
 
-        <!-- Main Muted Video Stage -->
+        <!-- Main Dance Video Stage (plays with its own audio) -->
         <div class="dance-video-center">
           <!-- Upload Card (shown until a dance video is chosen) -->
           <div id="danceUploadCard" class="dance-upload-card">
@@ -475,7 +475,7 @@
             <h2 class="script-heading dance-upload-title">Our Dance Together &#128131;&#10084;&#65039;</h2>
             <p class="dance-upload-sub">
               Upload your dance video here (or drag &amp; drop it anywhere on this screen).<br />
-              It plays <strong>completely muted</strong> so your uploaded website song keeps playing smoothly without any change.
+              The website song automatically <strong>pauses on this slide</strong> so your dance video&rsquo;s own audio plays clearly.
             </p>
             <label class="btn-dance-glow dance-upload-btn" for="danceVideoInput">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -484,20 +484,12 @@
               </svg>
               <span>Upload Dance Video</span>
             </label>
-            <p class="dance-upload-hint">MP4, MOV, WebM &middot; Video audio automatically muted &middot; Saved on this device</p>
+            <p class="dance-upload-hint">MP4, MOV, WebM &middot; Full video audio enabled &middot; Saved on this device</p>
           </div>
 
-          <!-- Uploaded Muted Dance Video Player -->
+          <!-- Uploaded Dance Video Player (with its own audio!) -->
           <div id="danceVideoFrame" class="dance-video-frame" hidden>
-            <video id="danceVideoEl" class="dance-video-el" muted playsinline loop preload="auto"></video>
-            <span class="video-muted-pill" aria-label="Video audio muted">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                <line x1="23" y1="9" x2="17" y2="15" />
-                <line x1="17" y1="9" x2="23" y2="15" />
-              </svg>
-              <span>Video Muted &middot; Website Song Playing</span>
-            </span>
+            <video id="danceVideoEl" class="dance-video-el" controls playsinline loop preload="auto"></video>
           </div>
 
           <input id="danceVideoInput" type="file" accept="video/*" hidden />
@@ -542,7 +534,7 @@
               <span>&#9835; Load MP3</span>
             </label>
             <input id="customSongInput" type="file" accept="audio/*" hidden />
-            <label class="btn-hud-pill upload-song-label" for="danceVideoInput" title="Upload or replace dance video (always muted)">
+            <label class="btn-hud-pill upload-song-label" for="danceVideoInput" title="Upload or replace dance video (plays with its own audio)">
               <span id="uploadVideoHudLabel">Upload Video</span>
             </label>
             <button id="removeDanceVideoBtn" class="btn-hud-pill" type="button" hidden>Remove</button>
