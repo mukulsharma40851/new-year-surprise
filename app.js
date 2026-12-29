@@ -895,8 +895,8 @@ Ye banane me AI ki help li , sorry\ud83d\ude14`;
       },
       {
         src: 'assets/Screenshot_20261229_180857_Chrome.jpg',
-        caption: 'Earphones laga ke ghanto baatein karna \u2014 meri favourite therapy aur mera sukoon \ud83c\udfa7\u2764\ufe0f',
-        date: 'Late Night Talks',
+        caption: 'ek choti si koshish ki inn pictures me sath laa ke taki koch pictures me to hum sath ho',
+        date: '',
         tilt: -2.1,
         tapeTilt: 2.7,
       },
@@ -935,7 +935,7 @@ Ye banane me AI ki help li , sorry\ud83d\ude14`;
           </div>
           <div class="polaroid-body">
             <p class="polaroid-caption-text">${escapeHtml(item.caption)}</p>
-            <span class="polaroid-date-text">${escapeHtml(item.date)}</span>
+            ${item.date ? `<span class="polaroid-date-text">${escapeHtml(item.date)}</span>` : ''}
           </div>
         </article>
       `).join('');
@@ -954,6 +954,7 @@ Ye banane me AI ki help li , sorry\ud83d\ude14`;
         img.alt = item.caption;
         cap.textContent = item.caption;
         dt.textContent = item.date;
+        dt.hidden = !item.date;
         modal.hidden = false;
       });
 
