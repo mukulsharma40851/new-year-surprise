@@ -207,117 +207,27 @@
   })();
 
   /* --------------------------------------------------------------------------
-     2. Website Background Song (Plays on Slides 1–5, Auto-Pauses on Slide 6)
+     2. Website Background Song — Real Janam Janam MP3
+        Plays continuously across Slides 1–5 and auto-pauses on Slide 6
+        so the dance video's own audio plays clearly with zero overlap.
   -------------------------------------------------------------------------- */
   const music = (() => {
-    let ctx = null;
-    let masterGain = null;
-    let padGain = null;
-    let stepTimer = null;
-    let beat = 0;
+    const audio = new Audio('assets/janam_janam.mp3');
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = 0.85;
+
     let wasPlayingBeforeVideo = false;
     let suspendedForVideo = false;
 
-    const JANAM_CHORDS = [
-      [138.59, 164.81, 207.65, 277.18], // C#m
-      [123.47, 185.00, 246.94, 311.13], // B
-      [110.00, 164.81, 220.00, 277.18], // A
-      [103.83, 155.56, 207.65, 246.94], // G#m
-    ];
-    const JANAM_MELODY = [
-      [554.37, 0, 493.88, 440.00, 415.30, 0, 493.88, 0],
-      [493.88, 0, 440.00, 415.30, 369.99, 0, 415.30, 0],
-      [440.00, 0, 493.88, 554.37, 493.88, 440.00, 415.30, 0],
-      [415.30, 440.00, 493.88, 0, 415.30, 369.99, 329.63, 0],
-    ];
-
-    function ensureContext() {
-      if (ctx) return true;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return false;
-      ctx = new AudioCtx();
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.0001;
-      masterGain.connect(ctx.destination);
-
-      padGain = ctx.createGain();
-      padGain.gain.value = 0.16;
-      const lpf = ctx.createBiquadFilter();
-      lpf.type = 'lowpass';
-      lpf.frequency.value = 960;
-      padGain.connect(lpf);
-      lpf.connect(masterGain);
-      return true;
-    }
-
-    function playNote(freq, duration, volume = 0.14, shimmer = false) {
-      if (!ctx || !freq || STATE.audioMuted || !STATE.audioPlaying) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-
-      osc.type = shimmer ? 'sine' : 'triangle';
-      osc.frequency.value = freq;
-      osc2.type = 'sine';
-      osc2.frequency.value = freq * (shimmer ? 2 : 1.002);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(shimmer ? 2800 : 1850, now);
-      filter.frequency.exponentialRampToValueAtTime(480, now + duration);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-
-      osc.start(now);
-      osc2.start(now);
-      osc.stop(now + duration + 0.05);
-      osc2.stop(now + duration + 0.05);
-    }
-
-    function playPad(freqs, duration) {
-      if (!ctx || STATE.audioMuted || !STATE.audioPlaying) return;
-      const now = ctx.currentTime;
-      freqs.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = idx === 0 ? 'sine' : 'triangle';
-        osc.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(idx === 0 ? 0.13 : 0.065, now + 0.85);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-        osc.connect(g);
-        g.connect(padGain);
-        osc.start(now);
-        osc.stop(now + duration + 0.1);
-      });
-    }
-
-    function tick() {
-      if (!STATE.audioPlaying || !ctx) return;
-      const bar = Math.floor(beat / 8) % JANAM_CHORDS.length;
-      const pos = beat % 8;
-      const chord = JANAM_CHORDS[bar];
-      const melody = JANAM_MELODY[bar][pos];
-
-      if (pos === 0) {
-        playPad(chord, 4.6);
-        playNote(chord[0] * 0.5, 1.8, 0.16, false);
-      }
-      if (pos === 4) playNote(chord[0] * 0.5, 1.4, 0.11, false);
-      if (pos % 2 === 0) playNote(chord[Math.min(pos / 2, 3)] * 2, 1.9, 0.08, false);
-      if (melody) playNote(melody, 2.2, 0.135, pos === 0 || pos === 3);
-
-      beat++;
-      stepTimer = setTimeout(tick, 540);
-    }
+    audio.addEventListener('play', () => {
+      STATE.audioPlaying = true;
+      syncUI();
+    });
+    audio.addEventListener('pause', () => {
+      STATE.audioPlaying = false;
+      syncUI();
+    });
 
     function syncUI() {
       const playBtn = $('#musicPlayBtn');
@@ -327,54 +237,47 @@
       const iconMuted = $('#iconMuted');
       const eqBars = muteBtn?.querySelector('.eq-bars');
 
-      if (playBtn) playBtn.setAttribute('aria-label', STATE.audioPlaying ? 'Pause romantic music' : 'Play romantic music');
+      if (playBtn) playBtn.setAttribute('aria-label', STATE.audioPlaying ? 'Pause Janam Janam' : 'Play Janam Janam');
       if (iconPlay) iconPlay.toggleAttribute('hidden', STATE.audioPlaying);
       if (iconPause) iconPause.toggleAttribute('hidden', !STATE.audioPlaying);
       if (muteBtn) {
         muteBtn.classList.toggle('is-paused', !STATE.audioPlaying || STATE.audioMuted);
-        muteBtn.setAttribute('aria-label', STATE.audioMuted ? 'Unmute music' : 'Mute music');
+        muteBtn.setAttribute('aria-label', STATE.audioMuted ? 'Unmute Janam Janam' : 'Mute Janam Janam');
       }
       if (eqBars) eqBars.hidden = STATE.audioMuted;
       if (iconMuted) iconMuted.toggleAttribute('hidden', !STATE.audioMuted);
     }
 
     async function start() {
-      if (!ensureContext()) return;
-      if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch (_) {}
+      audio.muted = STATE.audioMuted;
+      try {
+        await audio.play();
+        STATE.audioPlaying = true;
+      } catch (_) {
+        // Browser may require a direct user click to start audio
       }
-      STATE.audioPlaying = true;
-      clearTimeout(stepTimer);
-      masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      masterGain.gain.linearRampToValueAtTime(STATE.audioMuted ? 0.0001 : 0.72, ctx.currentTime + 0.8);
-      tick();
       syncUI();
     }
 
     function pause() {
+      audio.pause();
       STATE.audioPlaying = false;
-      clearTimeout(stepTimer);
-      if (ctx && masterGain) {
-        masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
-      }
       syncUI();
     }
 
     function togglePlay() {
-      if (STATE.audioPlaying) pause();
-      else start();
+      if (STATE.audioPlaying) {
+        // User manually paused
+        wasPlayingBeforeVideo = false;
+        pause();
+      } else {
+        start();
+      }
     }
 
     function toggleMute() {
       STATE.audioMuted = !STATE.audioMuted;
-      if (ctx && masterGain) {
-        masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.linearRampToValueAtTime(
-          STATE.audioMuted || !STATE.audioPlaying ? 0.0001 : 0.72,
-          ctx.currentTime + 0.25
-        );
-      }
+      audio.muted = STATE.audioMuted;
       syncUI();
     }
 
@@ -382,7 +285,7 @@
       if (suspendedForVideo) return;
       suspendedForVideo = true;
       wasPlayingBeforeVideo = STATE.audioPlaying;
-      if (STATE.audioPlaying) pause();
+      if (!audio.paused) pause();
     }
 
     function resumeAfterVideo() {
